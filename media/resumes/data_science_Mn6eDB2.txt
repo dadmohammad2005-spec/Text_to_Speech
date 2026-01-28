@@ -1,0 +1,8 @@
+3. Data Scientist Resume
+Name: Hamza Sheikh
+
+Skills: Python, Machine Learning, Data Visualization, Pandas, Scikit-learn.
+
+Experience: Analyzed large datasets to predict market trends. Proficient in statistical modeling.
+
+Education: MS Data Science, FAST-NU.

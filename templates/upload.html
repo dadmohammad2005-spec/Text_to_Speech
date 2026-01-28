@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer & Scorer</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 30px; background-color: #b5c5df; }
+        .container { background: rgb(11, 11, 10); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 600px; margin: auto; }
+        h2 { color: #f8fbfb; text-align: center; }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        textarea { height: 80px; resize: vertical; }
+        button { background-color: #65c27b; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #87f59f; }
+        
+        /* Score Card Styling */
+        .score-card { margin-top: 25px; padding: 20px; border-radius: 10px; text-align: center; border: 2px solid #28a745; background-color: #f8fff9; }
+        .progress-container { background-color: #81acd7; border-radius: 20px; height: 25px; width: 100%; margin: 15px 0; overflow: hidden; }
+        .progress-bar { background-color: #77d68d; height: 100%; text-align: center; line-height: 25px; color: white; font-weight: bold; transition: width 1s ease-in-out; }
+        
+        .extracted-box { margin-top: 20px; background: #f8f9fa; padding: 15px; border-left: 5px solid #a4b7d1; border-radius: 4px; max-height: 200px; overflow-y: auto; font-size: 14px; }
+        .message { color: #9e98d7; background-color: #d4edda; padding: 10px; border-radius: 5px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AI Resume Analyzer</h2>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <label>Candidate Full Name:</label>
+        <input type="text" name="name" placeholder="e.g. Hamza Sheikh" required>
+        
+        <label>Job Description / Required Skills:</label>
+        <textarea name="job_description" placeholder="e.g. Python, Django, SQL, Machine Learning" required></textarea>
+        
+        <label>Upload Resume (PDF):</label>
+        <input type="file" name="resume" accept=".pdf" required>
+        
+        <button type="submit">Analyze & Calculate Score</button>
+    </form>
+
+    {% if score is not none %}
+    <div class="score-card">
+        <h3>Match Score: {{ score }}%</h3>
+        <div class="progress-container">
+            <div class="progress-bar" style="width: {{ score }}%;">{{ score }}%</div>
+        </div>
+        <p><strong>Matched Skills:</strong> {{ matched|join:", " }}</p>
+    </div>
+    {% endif %}
+
+    {% if extracted_text %}
+    <div class="extracted-box">
+        <h3>Extracted Text (Preview):</h3>
+        <p id="text-to-read">{{ extracted_text }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    window.onload = function() {
+        // Sirf tab bolay jab score calculate ho chuka ho (yani button dabane ke baad)
+        const textElement = document.getElementById('text-to-read');
+        
+        if (textElement) {
+            const rawText = textElement.innerText;
+            // Pehle 200 alphabets taake short summary sunaye
+            const shortText = rawText.substring(0, 200); 
+            
+            const utterance = new SpeechSynthesisUtterance("Analysis complete. " + shortText);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            
+            // Chrome protection handle karne ke liye
+            window.speechSynthesis.speak(utterance);
+        }
+    };
+</script>
+
+</body>
+</html>
